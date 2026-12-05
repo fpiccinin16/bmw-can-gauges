@@ -37,7 +37,7 @@
 
 // Welche DME-Kennung welchen Wert liefert: siehe src/mhd_kanaele.h (nur eigene Messungen).
 // Zusätzliche Kandidaten (nur fürs Protokoll über USB, für die Suche nach dem echten Ladedruck)
-#define DID_EXTRA {0x4600, 0x4601, 0x4602, 0x4436, 0x4614, 0x452A, 0x452B, 0x4611, 0x480C, 0x480D}
+#define DID_EXTRA {0x4601, 0x4602, 0x4614, 0x452A, 0x452B, 0x4611, 0x480D}
 // Jede gelesene DID als Zeile "M;<ms>;<DID>;<hex>" über USB ausgeben (zum Mitschneiden mit dem Laptop)
 #define MHD_LOG_SERIAL 1
 // Ist das Mitschreibprogramm (firmware_bin/mhd_fahrt.bat) offen, zusätzlich pro Durchgang so viele

@@ -35,9 +35,9 @@ static const MhdKanal MHD_KANAELE[] = {
     {K_KUEHL, SG_DME, 0x4300, 1, false, 0.75f, -48.0f, false, false, "KUEHL"},
     // 4408: /10 °C. Kaltstart 5.12.2026: folgt 4300 langsamer und gleichmässig (13,8 -> 93 °C) -> Öl.
     {K_OEL, SG_DME, 0x4408, 2, false, 0.1f, 0.0f, false, false, "OEL"},
-    // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: bei Tacho 50 km/h zeigte /100 66 km/h)
-    // -> 0,01 * 50/66 = 0,00758. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
-    {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00758f, 0.0f, false, true, "TEMPO"},
+    // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: Tacho 50 km/h -> /100 zeigte 66,
+    // Tacho 80 km/h -> /100 zeigte 106) -> 0,01 * 0,756 = 0,00756. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
+    {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00756f, 0.0f, false, true, "TEMPO"},
     // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
     {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
     // Getriebe DA25: steigt mit der Fahrt 0x66 -> 0x85; x-40 = 62 -> 93 °C. VORLÄUFIG: Offset beim Kaltstart prüfen
@@ -57,13 +57,14 @@ struct MhdBeobachten {
     bool schnell;       // jeden Durchgang lesen (Druck-Kandidaten für den Ladedruck)
 };
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
-    // Ladedruck-Kandidaten: steigen beim Beschleunigen (Messfahrt 6.12.2026), Volllast fehlt noch -> schnell lesen
-    {SG_DME, 0x4A24, 2, "4A24 ?", true},
-    {SG_DME, 0x4A2D, 2, "4A2D ?", true},
-    {SG_DME, 0x4A2F, 2, "4A2F ?", true},
-    {SG_DME, 0x4A06, 2, "4A06 ?", true},
+    // Ladedruck-Kandidaten aus dem Vollgas-Zug 6.12.2026 (je nur ein Messpunkt unter Volllast) -> schnell lesen
+    {SG_DME, 0x4A58, 2, "4A58 LD?", true},   // Leerlauf ~10000, Fahrt ~10500, Beschleunigen 11300–13600
+    {SG_DME, 0x4436, 2, "4436 ?", true},     // sonst 2600–3900, Vollgas 5524
+    {SG_DME, 0x4600, 2, "4600 ?", true},     // sonst 150–1300, Vollgas 3945 (Luftmasse?)
+    {SG_DME, 0x480C, 2, "480C ?", true},     // sonst 500–2700, Vollgas 3931
+    {SG_DME, 0x4A24, 2, "4A24 ?", false},
     {SG_DME, 0x4603, 2, "4603 ?", false},
-    {SG_DME, 0x4704, 2, "4704 ?", false},   // ~4100, steigt nicht mit Last -> eher kein Ladedruck
+    {SG_DME, 0x4704, 2, "4704 ?", false},   // ~4100, fällt unter Volllast (4012 -> 3716) -> Druck vor dem Verdichter?
     {SG_DME, 0x4A85, 2, "4A85 LAM?", false},
     {SG_EGS, 0xDA12, 2, "DA12 GETR?", false},
     {SG_EGS, 0xDA26, 2, "DA26 GETR?", false},
