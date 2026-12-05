@@ -1,0 +1,15 @@
+Fertige Firmware fuer das Waveshare ESP32-S3-Touch-LCD-4.3B (BMW CAN-Display E90)
+Stand 26.11.2026 (Grundstand wie 23.11.: Display-Takt 16 MHz, ohne I2C-Diagnose; nur Web-Seite unveraendert) - gebaut aus dem Projektstand in src/ (ohne die Espressif-"h"-Bibliotheken,
+die nur ein moegliches Bild-Wandern bei RGB-Displays verhindern; falls das Bild wandert:
+mit PlatformIO selbst bauen, dann sind sie dabei).
+
+aufspielen.bat doppelklicken und 1-4 waehlen:
+  1 Demo        bmw_display_demo.bin         md5 4bc0133221a3fc35b3052725cdf048cd
+  2 Demo Pixel  bmw_display_demo_pixel.bin   md5 6053141337589ae81709c88972ac6837
+  3 E90         bmw_display_e90.bin          md5 e9dad9b7ad89992745874c1edf315614
+  4 E90 Pixel   bmw_display_e90_pixel.bin    md5 d7df322f134ed46fc32d5879d30afea7
+
+Alle Varianten hoeren den CAN-Bus nur mit (Listen-only), es wird nichts gesendet.
+Die WLAN-Hotspot-Daten sind die aus src/config.h (Standard-Passwort) - fuer eigenes Passwort
+mit PlatformIO selbst bauen.
+Ablauf und Pruefpunkte: docs/inbetriebnahme.md

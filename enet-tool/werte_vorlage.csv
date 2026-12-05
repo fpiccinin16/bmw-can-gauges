@@ -1,0 +1,6 @@
+# Messwerte für "py bmw_enet.py loggen --sg 12 --liste werte_vorlage.csv"
+# did = DID hex. start/laenge = Bytes im Antwort-Datenteil (ab 0). faktor/offset: Wert = Rohwert * faktor + offset.
+# laenge leer = Rohdaten als Hex loggen. Die DIDs der N55-DME sind nicht offiziell dokumentiert:
+# mit "did-scan" suchen und mit ISTA-Istwerten vergleichen, dann hier eintragen.
+did;name;start;laenge;faktor;offset;vorzeichen
+F190;VIN;;;;;

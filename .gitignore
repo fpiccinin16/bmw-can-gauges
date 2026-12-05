@@ -1,0 +1,11 @@
+.pio/
+.vscode/
+__pycache__/
+.pytest_cache/
+*.pyc
+# eigene Messfahrten und Logs nicht hochladen (enthalten Fahrzeugdaten)
+fahrt_*.csv
+can_*.csv
+f20_messung*.csv
+fehlerspeicher_*.txt
+*_log.txt
