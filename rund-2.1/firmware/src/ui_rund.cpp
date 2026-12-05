@@ -71,15 +71,16 @@ const KanalInfo INFO[N_KANAL] = {
     {"GETRIEBEÖL", "GETRIEBE", "°C", 20.0f, 140.0f, 20.0f, 50.0f, 120.0f, 0, 0, true},
     {"VTG KUPPLUNG", "VTG", "%", 0.0f, 100.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"GANG", "GANG", "", 0.0f, 8.0f, 0.0f, NAN, NAN, 0, 0, false},
+    {"LUFTMASSE", "LUFTMASSE", "KG/H", 0.0f, 600.0f, 0.0f, NAN, NAN, 0, 0, false},
 };
 
 // Seite -> {Haupt, oben, unten}. Reihenfolge = Reihenfolge beim Wischen.
 const uint8_t SEITEN[][3] = {
     {K_LADE, K_OEL, K_KUEHL},          {K_OEL, K_OELDRUCK, K_KUEHL},     {K_KUEHL, K_OEL, K_AUSSEN},
-    {K_OELDRUCK, K_OEL, K_DREHZ},      {K_ANSAUG, K_AUSSEN, K_LADE},     {K_AUSSEN, K_ANSAUG, K_BATT},
+    {K_OELDRUCK, K_OEL, K_DREHZ},      {K_ANSAUG, K_LUFTMASSE, K_LADE},     {K_AUSSEN, K_ANSAUG, K_BATT},
     {K_DREHZ, K_GANG, K_GASPEDAL},     {K_GASPEDAL, K_DREHZ, K_LADE},    {K_RAIL, K_LAMBDA, K_LADE},
     {K_LAMBDA, K_RAIL, K_GASPEDAL},    {K_BATT, K_AUSSEN, K_TEMPO},      {K_TEMPO, K_GANG, K_DREHZ},       {K_GETRIEBE, K_OEL, K_VTG},
-    {K_VTG, K_GANG, K_GETRIEBE},       {K_GANG, K_TEMPO, K_DREHZ},
+    {K_VTG, K_GANG, K_GETRIEBE},       {K_GANG, K_TEMPO, K_DREHZ},       {K_LUFTMASSE, K_LADE, K_ANSAUG},
 };
 constexpr int N_SEITEN_MAX = sizeof(SEITEN) / sizeof(SEITEN[0]);
 #ifndef UI_ROH_SEITE
@@ -243,7 +244,7 @@ void ui_rund_create(uint32_t sichtbar) {
     lbl_bot_name = label(scr, &font_r_s, C_DIM);
     center_at(lbl_bot_name, 378);
 
-    for (int i = 0; i < N_ALLE; ++i) page_dots[i] = box(scr, CX - (N_ALLE * 18) / 2 + i * 18 + 3, 428, 10, 10, C_OFF);
+    for (int i = 0; i < N_ALLE; ++i) page_dots[i] = box(scr, CX - (N_ALLE * 15) / 2 + i * 15 + 3, 428, 9, 9, C_OFF);   // eng, damit viele Seiten passen
     lbl_roh = label(scr, &font_r_s, C_TEXT);
     lv_label_set_recolor(lbl_roh, true);
     lv_obj_set_style_text_align(lbl_roh, LV_TEXT_ALIGN_CENTER, 0);

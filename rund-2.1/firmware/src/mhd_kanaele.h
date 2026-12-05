@@ -3,7 +3,7 @@
 //
 // Regel (AGENTS.md Nr. 4): nur Kennungen und Skalierungen aus eigenen Messungen eintragen und die Quelle
 // nennen. Kanäle ohne Eintrag zeigen keine Seite. Noch zu finden (Messfahrt mit Suchlauf):
-//   Öldruck, Ansaugluft, Aussentemperatur, Gaspedal, Raildruck, Lambda, Bordspannung.
+//   Öldruck, Aussentemperatur, Gaspedal, Raildruck, Lambda, Bordspannung.
 //   Gang (Getriebe 4004) gefunden; Getriebeöl und VTG vorläufig, siehe unten.
 //   Steuergeräte aus dem Scan 5.12.2026: 0x18 Getriebe (EGS), 0x19 VTG («ATC350»).
 //
@@ -43,6 +43,12 @@ static const MhdKanal MHD_KANAELE[] = {
     // Fahrt 1300–1900 = -0,45…-0,25 bar, Vollgas 5700–6000 = +1,2…+1,3 bar (etwas über 4436 -> Umrechnung prüfen).
     // Anzeige relativ zur Umgebung (P_UMGEBUNG_BAR). Auf Wunsch nur dieser Druck auf dem Display (Fabio, 6.12.2026).
     {K_LADE, SG_DME, 0x480C, 2, false, 0.000367f, 0.0f, true, true, "SAUGR"},
+    // 4806: Ansaugluft, x*0,75-48 °C (gleiche Skalierung wie 4300). Steigt langsam mit der Fahrt, 86–117 = 16–40 °C
+    // (Messfahrten 5./6.12.2026). VORLÄUFIG: beim Kaltstart prüfen (muss dann nahe der Aussentemperatur liegen).
+    {K_ANSAUG, SG_DME, 0x4806, 1, false, 0.75f, -48.0f, false, false, "ANSAUG"},
+    // 4600: Luftmasse, /10 kg/h. Leerlauf ~150 (15 kg/h), Vollgas 3640–3945 (365–395 kg/h) (Messfahrten 6.12.2026).
+    // VORLÄUFIG: Grössenordnung passt zum N55, Faktor nicht mit einer Referenz bestätigt.
+    {K_LUFTMASSE, SG_DME, 0x4600, 2, false, 0.1f, 0.0f, false, true, "LUFT"},
     // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
     {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
     // Getriebe DA25: steigt mit der Fahrt 0x66 -> 0x85; x-40 = 62 -> 93 °C. VORLÄUFIG: Offset beim Kaltstart prüfen
@@ -65,7 +71,6 @@ struct MhdBeobachten {
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
     // Ladedruck-Kandidaten aus dem Vollgas-Zug 6.12.2026 (je nur ein Messpunkt unter Volllast) -> schnell lesen
     {SG_DME, 0x4A58, 2, "4A58 LD?", true},   // Leerlauf ~10000, Fahrt ~10500, Beschleunigen 11300–13600
-    {SG_DME, 0x4600, 2, "4600 ?", true},     // sonst 150–1300, Vollgas 3945 (Luftmasse?)
     {SG_DME, 0x4436, 2, "4436 VOR DK", false},   // Druck vor der Drosselklappe (nur Protokoll/Rohwerte)
     {SG_DME, 0x4A06, 2, "4A06 ?", true},     // sonst 550–1000, Vollgas 3559
     {SG_DME, 0x4A24, 2, "4A24 ?", false},
