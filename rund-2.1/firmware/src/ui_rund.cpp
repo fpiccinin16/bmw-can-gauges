@@ -69,7 +69,7 @@ const KanalInfo INFO[N_KANAL] = {
     {"BORDSPANNUNG", "SPANNUNG", "V", 10.0f, 16.0f, 10.0f, NAN, 15.5f, 1, 1, false},
     {"TEMPO", "TEMPO", "KM/H", 0.0f, 260.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"GETRIEBEÖL", "GETRIEBE", "°C", 20.0f, 140.0f, 20.0f, 50.0f, 120.0f, 0, 0, true},
-    {"VTG KUPPLUNG", "VTG", "", 0.0f, 400.0f, 0.0f, NAN, NAN, 0, 0, false},
+    {"VTG KUPPLUNG", "VTG", "%", 0.0f, 100.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"GANG", "GANG", "", 0.0f, 8.0f, 0.0f, NAN, NAN, 0, 0, false},
 };
 
