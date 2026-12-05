@@ -104,6 +104,7 @@ lv_obj_t *lbl_top_name, *lbl_top_val, *lbl_main, *lbl_main_name, *lbl_bot_val, *
 lv_obj_t *page_dots[N_PUNKTE_MAX] = {};
 lv_obj_t *lbl_roh = nullptr;
 lv_obj_t *lbl_fehler = nullptr;
+lv_obj_t *btn_lesen = nullptr;   // Taste «LESEN» auf der Fehlerspeicher-Seite
 volatile bool fehler_tippen = false;
 int seite = 0;
 bool angelegt = false;
@@ -173,8 +174,7 @@ void on_gesture(lv_event_t *) {
 }
 
 void on_click(lv_event_t *) {
-    if (ist_fehler_seite(seite)) fehler_tippen = true;   // auf der Fehlerseite: Abfrage statt weiterblättern
-    else ui_rund_seite(+1);
+    ui_rund_seite(+1);   // Tippen blättert überall weiter; gelesen wird nur mit der Taste «LESEN»
 }
 
 uint32_t druck_start = 0;
@@ -250,8 +250,25 @@ void ui_rund_create(uint32_t sichtbar) {
     lv_obj_add_flag(lbl_roh, LV_OBJ_FLAG_HIDDEN);
     lbl_fehler = label(scr, &font_r_xs, C_TEXT);
     lv_obj_set_width(lbl_fehler, 330);
-    lv_obj_align(lbl_fehler, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_align(lbl_fehler, LV_ALIGN_CENTER, 0, -30);
     lv_obj_add_flag(lbl_fehler, LV_OBJ_FLAG_HIDDEN);
+    // Taste unten: nur sie startet die Fehlerabfrage (Tippen daneben blättert weiter)
+    btn_lesen = lv_btn_create(scr);
+    lv_obj_set_size(btn_lesen, 150, 46);
+    lv_obj_align(btn_lesen, LV_ALIGN_BOTTOM_MID, 0, -62);
+    lv_obj_set_style_bg_color(btn_lesen, C_OFF, 0);
+    lv_obj_set_style_bg_color(btn_lesen, C_TEXT, LV_STATE_PRESSED);
+    lv_obj_set_style_border_color(btn_lesen, C_TEXT, 0);
+    lv_obj_set_style_border_width(btn_lesen, 2, 0);
+    lv_obj_set_style_radius(btn_lesen, 8, 0);
+    lv_obj_set_style_shadow_width(btn_lesen, 0, 0);
+    lv_obj_t *bl = lv_label_create(btn_lesen);
+    lv_obj_set_style_text_font(bl, &font_r_s, 0);
+    lv_obj_set_style_text_color(bl, C_TEXT, 0);
+    lv_label_set_text(bl, "LESEN");
+    lv_obj_center(bl);
+    lv_obj_add_event_cb(btn_lesen, [](lv_event_t *) { fehler_tippen = true; }, LV_EVENT_CLICKED, nullptr);
+    lv_obj_add_flag(btn_lesen, LV_OBJ_FLAG_HIDDEN);
     angelegt = true;
     ui_rund_seite(0);
 }
@@ -267,6 +284,7 @@ static void anzeige_zeigen(bool an) {
     bool fehler = !an && !vollbild && ist_fehler_seite(seite);
     if (lbl_roh) (an || fehler) ? lv_obj_add_flag(lbl_roh, LV_OBJ_FLAG_HIDDEN) : lv_obj_clear_flag(lbl_roh, LV_OBJ_FLAG_HIDDEN);
     if (lbl_fehler) fehler ? lv_obj_clear_flag(lbl_fehler, LV_OBJ_FLAG_HIDDEN) : lv_obj_add_flag(lbl_fehler, LV_OBJ_FLAG_HIDDEN);
+    if (btn_lesen) fehler ? lv_obj_clear_flag(btn_lesen, LV_OBJ_FLAG_HIDDEN) : lv_obj_add_flag(btn_lesen, LV_OBJ_FLAG_HIDDEN);
 }
 
 bool ui_rund_fehler_tippen_abholen() {
@@ -340,7 +358,7 @@ static void status_setzen(const RundWerte &w);
 void ui_rund_update(const RundWerte &w, uint32_t now_ms) {
     if (!angelegt || vollbild) return;
     if (ist_fehler_seite(seite)) {
-        text_neu(lbl_fehler, w.fehler ? w.fehler : "FEHLERSPEICHER\n\nTIPPEN ZUM LESEN");
+        text_neu(lbl_fehler, w.fehler ? w.fehler : "FEHLERSPEICHER\n\nTASTE LESEN DRÜCKEN");
         status_setzen(w);
         return;
     }

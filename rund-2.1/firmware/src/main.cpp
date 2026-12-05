@@ -175,7 +175,7 @@ void werte_aktualisieren(uint32_t now) {
         }
         k += snprintf(ftext + k, sizeof ftext - k, "\n%d OHNE FEHLER", ohne);
         if (still) k += snprintf(ftext + k, sizeof ftext - k, ", %d OHNE ANTWORT", still);
-        snprintf(ftext + k, sizeof ftext - k, "\nTIPPEN = NEU LESEN");
+        snprintf(ftext + k, sizeof ftext - k, "\nLESEN = NEU LESEN");
         werte.fehler = ftext;
     }
 #else

@@ -29,14 +29,14 @@ Raildruck · Lambda · Bordspannung · Tempo · Getriebeöl · VTG-Kupplung · G
 Farben: orange = normal, blau = noch kalt, rot blinkend = Warnung. Schwellen in `firmware/src/ui_rund.cpp` (Tabelle `INFO`).
 
 Nur mit `mhd`: hinter den Werten eine **Rohwert-Seite** (Kennungen und Rohwerte zum Prüfen) und eine
-**Fehlerspeicher-Seite** (Tippen = alle Steuergeräte lesen, Codes wie in ISTA; Löschen gibt es bewusst nicht).
+**Fehlerspeicher-Seite** (Taste «LESEN» = alle Steuergeräte lesen, Codes wie in ISTA; Löschen gibt es bewusst nicht).
 
 ## Bedienung
 
 | Geste | Wirkung |
 | --- | --- |
 | Wischen / Tippen | nächste Seite |
-| Tippen auf der Fehlerspeicher-Seite | Fehlerspeicher lesen |
+| Taste «LESEN» auf der Fehlerspeicher-Seite | Fehlerspeicher lesen (Tippen daneben blättert weiter) |
 | 3 s drücken | Update-Modus: WLAN «F20-UPDATE» (Passwort `F20UPDATE`), Browser http://192.168.4.1 – Firmware hochladen (`*_ota.bin`), Messdaten herunterladen/löschen |
 | nochmals 3 s drücken | Update-Modus abbrechen (Neustart) |
 
