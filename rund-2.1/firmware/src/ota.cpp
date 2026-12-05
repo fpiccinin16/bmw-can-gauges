@@ -27,7 +27,7 @@ namespace {
 WebServer *server = nullptr;
 volatile bool aktiv = false, fertig = false, fehler = false;
 volatile uint32_t bytes = 0, start_ms = 0;
-char text[240];
+char text[320];
 char fehlertext[48] = "";
 
 const char SEITE[] PROGMEM = R"HTML(<!doctype html><html lang="de"><head><meta charset="utf-8">
@@ -149,13 +149,16 @@ void ota_start() {
 bool ota_aktiv() { return aktiv; }
 
 const char *ota_text() {
+    // Zentriert für das runde Display: kurze Zeilen, Überschriften gedimmt (#RRGGBB …# = LVGL-Recolor)
     if (fertig)
-        snprintf(text, sizeof text, "UPDATE ERFOLGREICH\n\nNEUSTART ...");
+        snprintf(text, sizeof text, "UPDATE ERFOLGREICH\n\n#8F4E1A NEUSTART ...#");
     else if (bytes > 0 && !fehler)
-        snprintf(text, sizeof text, "UPDATE LÄUFT\n\n%lu KB EMPFANGEN", (unsigned long)(bytes / 1024));
+        snprintf(text, sizeof text, "#8F4E1A UPDATE LÄUFT#\n\n%lu KB\n\n#8F4E1A NICHT AUSSCHALTEN#", (unsigned long)(bytes / 1024));
     else
         snprintf(text, sizeof text,
-                 "UPDATE-MODUS\n\nWLAN: %s\nPASSWORT: %s\nBROWSER: 192.168.4.1\n\nMESSDATEN: %lu KB\n%s%s\n3 S DRÜCKEN = ABBRUCH",
-                 OTA_SSID, OTA_PASS, (unsigned long)messlog_kb(), fehler ? "FEHLER: " : "", fehler ? fehlertext : "");
+                 "UPDATE-MODUS\n\n#8F4E1A WLAN#\n%s\n#8F4E1A PASSWORT#\n%s\n#8F4E1A BROWSER#\n192.168.4.1\n\n"
+                 "#8F4E1A MESSDATEN %lu KB#%s%s%s\n#8F4E1A 3 S DRÜCKEN = ZURÜCK#",
+                 OTA_SSID, OTA_PASS, (unsigned long)messlog_kb(), fehler ? "\n#E2231A " : "", fehler ? fehlertext : "",
+                 fehler ? "#" : "");
     return text;
 }

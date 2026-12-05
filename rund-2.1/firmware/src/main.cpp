@@ -149,33 +149,41 @@ void werte_aktualisieren(uint32_t now) {
              (unsigned long)messlog_kb(), messlog_voll() ? " VOLL" : "");
     werte.roh = roh;
 
-    // Fehlerspeicher-Seite: Tippen startet die Abfrage (nur lesen), danach Liste der Steuergeräte mit Einträgen
-    static char ftext[700];
+    // Fehlerspeicher-Seite (Taste «LESEN», nur lesen). Für das runde Display: zentriert, kurze Zeilen,
+    // Steuergerät gedimmt, Codes hell, aktive Fehler rot, höchstens 12 Zeilen (der Rest steht im Messprotokoll).
+    static char ftext[900];
     int fz = mhd_fehler_zustand();
     if (fz == 0) {
         werte.fehler = nullptr;
     } else if (fz == 1) {
-        snprintf(ftext, sizeof ftext, "FEHLERSPEICHER\n\nLESE STEUERGERÄT %d / %d ...", mhd_fehler_fortschritt() + 1, MHD_N_SG);
+        snprintf(ftext, sizeof ftext, "#8F4E1A FEHLERSPEICHER#\n\nLESE STEUERGERÄT\n%d / %d", mhd_fehler_fortschritt() + 1, MHD_N_SG);
         werte.fehler = ftext;
     } else {
         const MhdFehlerSg *e = mhd_fehler_ergebnis();
-        int k = snprintf(ftext, sizeof ftext, "FEHLERSPEICHER\n");
-        int ohne = 0, still = 0;
+        int k = snprintf(ftext, sizeof ftext, "#8F4E1A FEHLERSPEICHER#\n\n");
+        int ohne = 0, still = 0, mit = 0, zeilen = 0, weggelassen = 0;
         for (int i = 0; e && i < MHD_N_SG; ++i) {
             if (e[i].zustand != 0) { ++still; continue; }
             if (e[i].anzahl == 0) { ++ohne; continue; }
+            ++mit;
+            int codes = e[i].anzahl < MHD_FEHLER_MAX ? e[i].anzahl : MHD_FEHLER_MAX;
+            int bedarf = 1 + (codes + 1) / 2;
+            if (zeilen + bedarf > 12 || k > (int)sizeof ftext - 120) { ++weggelassen; continue; }
             const char *nm = mhd_sg_name(e[i].sg);
-            char kopf[24];
-            if (nm) snprintf(kopf, sizeof kopf, "%s", nm); else snprintf(kopf, sizeof kopf, "SG %02X", e[i].sg);
-            k += snprintf(ftext + k, sizeof ftext - k, "%s: %d\n", kopf, e[i].anzahl);
-            for (int j = 0; j < e[i].anzahl && j < MHD_FEHLER_MAX && k < (int)sizeof ftext - 40; ++j)
-                k += snprintf(ftext + k, sizeof ftext - k, "%s%06lX%s", j % 3 ? "  " : " ", (unsigned long)e[i].code[j],
-                              (j % 3 == 2 || j + 1 == e[i].anzahl || j + 1 == MHD_FEHLER_MAX) ? "\n" : "");
-            if (k >= (int)sizeof ftext - 40) break;
+            if (nm) k += snprintf(ftext + k, sizeof ftext - k, "#8F4E1A %s  %d#\n", nm, e[i].anzahl);
+            else k += snprintf(ftext + k, sizeof ftext - k, "#8F4E1A SG %02X  %d#\n", e[i].sg, e[i].anzahl);
+            for (int j = 0; j < codes; ++j) {
+                bool aktiv = e[i].status[j] & 0x01;
+                k += snprintf(ftext + k, sizeof ftext - k, aktiv ? "#E2231A %06lX#%s" : "%06lX%s", (unsigned long)e[i].code[j],
+                              (j % 2 == 1 || j + 1 == codes) ? "\n" : "  ");
+            }
+            zeilen += bedarf;
         }
-        k += snprintf(ftext + k, sizeof ftext - k, "\n%d OHNE FEHLER", ohne);
-        if (still) k += snprintf(ftext + k, sizeof ftext - k, ", %d OHNE ANTWORT", still);
-        snprintf(ftext + k, sizeof ftext - k, "\nLESEN = NEU LESEN");
+        if (mit == 0) k += snprintf(ftext + k, sizeof ftext - k, "KEINE FEHLER\n");
+        if (weggelassen) k += snprintf(ftext + k, sizeof ftext - k, "#8F4E1A +%d WEITERE (IM PROTOKOLL)#\n", weggelassen);
+        k += snprintf(ftext + k, sizeof ftext - k, "\n#8F4E1A %d OHNE FEHLER", ohne);
+        if (still) k += snprintf(ftext + k, sizeof ftext - k, " / %d STUMM", still);
+        snprintf(ftext + k, sizeof ftext - k, "#");
         werte.fehler = ftext;
     }
 #else
