@@ -168,7 +168,23 @@ bool kanal_lesen(int i) {
         int n = uds_lesen(k.sg, k.did, b, sizeof b);
         protokoll(k.sg, k.did, b, n);
         ok = n >= 1;
-        if (ok) v = (b[0] >= '1' && b[0] <= '9') ? b[0] - '0' : b[0] == 'R' ? -1 : 0;   // 0 = N/P/sonst
+        if (ok) v = (b[0] >= '1' && b[0] <= '9') ? b[0] - '0' : b[0] == 'R' ? -1 : 0;   // 0 = N/sonst
+        // In P meldet das Getriebe weiterhin «1.Gang». Darum alle paar Durchgänge zusätzlich lesen
+        // (Messfahrten 6.12.2026): 4412 «Ein» im Stand vor dem Losfahren, sonst «Aus» -> Parksperre;
+        // 4418 «Vorwaerts»/«Rueckwaerts», im Stand ohne Fahrstufe «notdef» -> N.
+        static uint8_t zaehler = 0;
+        static bool parksperre = false, keine_fahrstufe = false;
+        if (ok && zaehler++ % 4 == 0) {
+            uint8_t t[16];
+            int m = uds_lesen(k.sg, 0x4412, t, sizeof t);
+            protokoll(k.sg, 0x4412, t, m);
+            if (m >= 2) parksperre = t[0] == 'E' && t[1] == 'i';
+            m = uds_lesen(k.sg, 0x4418, t, sizeof t);
+            protokoll(k.sg, 0x4418, t, m);
+            if (m >= 1) keine_fahrstufe = t[0] == 'n';
+        }
+        if (ok && parksperre) v = -2;                 // P
+        else if (ok && keine_fahrstufe && v > 0) v = 0;   // N
     } else {
         ok = wert(k.sg, k.did, k.bytes, k.vorzeichen, v);
     }

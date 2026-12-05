@@ -155,7 +155,7 @@ void text_wert(char *buf, size_t n, int k, float v, bool ok, bool gross) {
         return;
     }
     if (k == K_GANG) {   // R / N / Zahl
-        snprintf(buf, n, "%s", v < -0.5f ? "R" : v < 0.5f ? "N" : "");
+        snprintf(buf, n, "%s", v < -1.5f ? "P" : v < -0.5f ? "R" : v < 0.5f ? "N" : "");
         if (v >= 0.5f) snprintf(buf, n, "%d", (int)lroundf(v));
         return;
     }

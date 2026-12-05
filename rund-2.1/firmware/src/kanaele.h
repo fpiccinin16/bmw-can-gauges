@@ -19,6 +19,6 @@ enum Kanal : uint8_t {
     K_TEMPO,      // Geschwindigkeit km/h
     K_GETRIEBE,   // Getriebeöltemperatur °C (Steuergerät EGS)
     K_VTG,        // Verteilergetriebe: Kupplungsmoment (Rohwert über Grundwert, Einheit noch offen)
-    K_GANG,       // eingelegter Gang: 1–8, -1 = R, 0 = N/P
+    K_GANG,       // eingelegter Gang: 1–8, -1 = R, -2 = P, 0 = N
     N_KANAL
 };
