@@ -3,7 +3,7 @@
 //
 // Regel (AGENTS.md Nr. 4): nur Kennungen und Skalierungen aus eigenen Messungen eintragen und die Quelle
 // nennen. Kanäle ohne Eintrag zeigen keine Seite. Noch zu finden (Messfahrt mit Suchlauf):
-//   Ladedruck, Öldruck, Ansaugluft, Aussentemperatur, Gaspedal, Raildruck, Lambda, Bordspannung.
+//   Öldruck, Ansaugluft, Aussentemperatur, Gaspedal, Raildruck, Lambda, Bordspannung.
 //   Gang (Getriebe 4004) gefunden; Getriebeöl und VTG vorläufig, siehe unten.
 //   Steuergeräte aus dem Scan 5.12.2026: 0x18 Getriebe (EGS), 0x19 VTG («ATC350»).
 //
@@ -37,6 +37,10 @@ static const MhdKanal MHD_KANAELE[] = {
     // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: Tacho 50 km/h -> /100 zeigte 66,
     // Tacho 80 km/h -> /100 zeigte 106) -> 0,01 * 0,756 = 0,00756. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
     {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00756f, 0.0f, false, true, "TEMPO"},
+    // 4436: Ladedruck (Druck vor der Drosselklappe), VORLÄUFIG. Leerlauf 2560, Fahrt 2800–3100, Vollgas 5524 und 5247
+    // (Messfahrten 6.12.2026, zwei Züge). Annahme: im Leerlauf = Umgebung 0,94 bar -> 0,94/2560 = 0,000367 bar je
+    // Schritt; Vollgas dann ~2,0 bar absolut = ~1,0–1,1 bar relativ (passt zum N55). Mit weiteren Zügen prüfen.
+    {K_LADE, SG_DME, 0x4436, 2, false, 0.000367f, 0.0f, true, true, "LADE"},
     // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
     {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
     // Getriebe DA25: steigt mit der Fahrt 0x66 -> 0x85; x-40 = 62 -> 93 °C. VORLÄUFIG: Offset beim Kaltstart prüfen
@@ -58,9 +62,9 @@ struct MhdBeobachten {
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
     // Ladedruck-Kandidaten aus dem Vollgas-Zug 6.12.2026 (je nur ein Messpunkt unter Volllast) -> schnell lesen
     {SG_DME, 0x4A58, 2, "4A58 LD?", true},   // Leerlauf ~10000, Fahrt ~10500, Beschleunigen 11300–13600
-    {SG_DME, 0x4436, 2, "4436 ?", true},     // sonst 2600–3900, Vollgas 5524
     {SG_DME, 0x4600, 2, "4600 ?", true},     // sonst 150–1300, Vollgas 3945 (Luftmasse?)
     {SG_DME, 0x480C, 2, "480C ?", true},     // sonst 500–2700, Vollgas 3931
+    {SG_DME, 0x4A06, 2, "4A06 ?", true},     // sonst 550–1000, Vollgas 3559
     {SG_DME, 0x4A24, 2, "4A24 ?", false},
     {SG_DME, 0x4603, 2, "4603 ?", false},
     {SG_DME, 0x4704, 2, "4704 ?", false},   // ~4100, fällt unter Volllast (4012 -> 3716) -> Druck vor dem Verdichter?

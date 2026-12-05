@@ -143,8 +143,8 @@ void werte_aktualisieren(uint32_t now) {
         n += snprintf(roh + n, sizeof roh - n, d.ok_k[i] ? "%04X %s %ld\n" : "%04X %s --\n", MHD_KANAELE[i].did,
                       MHD_KANAELE[i].kurz, (long)d.roh_k[i]);
     for (int i = 0; i < MHD_N_BEOBACHTEN && i < 4 && n < (int)sizeof roh - 40; ++i)   // höchstens 4 Zeilen
-        n += snprintf(roh + n, sizeof roh - n, d.ok_b[i] ? "%04X %s %ld\n" : "%04X %s --\n", MHD_BEOBACHTEN[i].did,
-                      MHD_BEOBACHTEN[i].kurz, (long)d.roh_b[i]);
+        n += snprintf(roh + n, sizeof roh - n, d.ok_b[i] ? "%s %ld\n" : "%s --\n", MHD_BEOBACHTEN[i].kurz,
+                      (long)d.roh_b[i]);   // Name enthält die Kennung schon
     snprintf(roh + n, sizeof roh - n, "ANFRAGEN/S %lu\nLOG %lu KB%s", (unsigned long)d.anfragen_pro_s,
              (unsigned long)messlog_kb(), messlog_voll() ? " VOLL" : "");
     werte.roh = roh;

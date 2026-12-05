@@ -157,7 +157,7 @@ const char *ota_text() {
     else
         snprintf(text, sizeof text,
                  "UPDATE-MODUS\n\n#8F4E1A WLAN#\n%s\n#8F4E1A PASSWORT#\n%s\n#8F4E1A BROWSER#\n192.168.4.1\n\n"
-                 "#8F4E1A MESSDATEN %lu KB#%s%s%s\n#8F4E1A 3 S DRÜCKEN = ZURÜCK#",
+                 "#8F4E1A MESSDATEN %lu KB#%s%s%s\n#8F4E1A 3 S = ZURÜCK#",
                  OTA_SSID, OTA_PASS, (unsigned long)messlog_kb(), fehler ? "\n#E2231A " : "", fehler ? fehlertext : "",
                  fehler ? "#" : "");
     return text;

@@ -246,12 +246,14 @@ void ui_rund_create(uint32_t sichtbar) {
     for (int i = 0; i < N_ALLE; ++i) page_dots[i] = box(scr, CX - (N_ALLE * 18) / 2 + i * 18 + 3, 428, 10, 10, C_OFF);
     lbl_roh = label(scr, &font_r_s, C_TEXT);
     lv_label_set_recolor(lbl_roh, true);
-    lv_obj_set_style_text_align(lbl_roh, LV_TEXT_ALIGN_LEFT, 0);
+    lv_obj_set_style_text_align(lbl_roh, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_text_line_space(lbl_roh, 3, 0);   // Pixel-Schrift: sonst berühren sich die Zeilen
     lv_obj_align(lbl_roh, LV_ALIGN_CENTER, 0, 0);
     lv_obj_add_flag(lbl_roh, LV_OBJ_FLAG_HIDDEN);
     lbl_fehler = label(scr, &font_r_xs, C_TEXT);
     lv_obj_set_width(lbl_fehler, 360);
     lv_label_set_recolor(lbl_fehler, true);   // Namen gedimmt, aktive Fehler rot
+    lv_obj_set_style_text_line_space(lbl_fehler, 3, 0);
     lv_obj_align(lbl_fehler, LV_ALIGN_CENTER, 0, -30);
     lv_obj_add_flag(lbl_fehler, LV_OBJ_FLAG_HIDDEN);
     // Taste unten: nur sie startet die Fehlerabfrage (Tippen daneben blättert weiter)
@@ -315,7 +317,7 @@ void ui_rund_vollbild(const char *text) {
         return;
     }
     vollbild = text;
-    if (text) lv_obj_set_style_text_align(lbl_roh, LV_TEXT_ALIGN_CENTER, 0);   // Vollbild: zentriert (rund)
+    if (text) lv_obj_set_style_text_font(lbl_roh, &font_r_s, 0);   // Vollbild (Update): grössere Schrift
     if (text && strcmp(lv_label_get_text(lbl_roh), text) != 0) lv_label_set_text(lbl_roh, text);
 }
 
@@ -325,7 +327,7 @@ void ui_rund_seite(int richtung) {
     if (!angelegt) return;
     for (int i = 0; i < N_ALLE; ++i) lv_obj_set_style_bg_color(page_dots[i], i == seite ? C_TEXT : C_OFF, 0);
     if (seite >= N_SEITEN) {          // Rohwert- oder Fehlerspeicher-Seite
-        lv_obj_set_style_text_align(lbl_roh, LV_TEXT_ALIGN_LEFT, 0);   // Rohwerte als Tabelle
+        lv_obj_set_style_text_font(lbl_roh, &font_r_xs, 0);   // Rohwerte: kleine Schrift, zentriert (rund)
         anzeige_zeigen(false);
         return;
     }
