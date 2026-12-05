@@ -24,7 +24,7 @@ Jeder Wert hat eine eigene Seite (gross) mit zwei passenden kleinen Werten. Es e
 Hauptwert eine bekannte Quelle hat:
 
 Ladedruck · Öltemperatur · Kühlmittel · Öldruck · Ansaugluft · Aussentemperatur · Drehzahl · Gaspedal ·
-Raildruck · Lambda · Bordspannung · Tempo · Getriebeöl · VTG-Kupplung
+Raildruck · Lambda · Bordspannung · Tempo · Getriebeöl · VTG-Kupplung · Gang
 
 Farben: orange = normal, blau = noch kalt, rot blinkend = Warnung. Schwellen in `firmware/src/ui_rund.cpp` (Tabelle `INFO`).
 

@@ -269,11 +269,14 @@ def cmd_fehler(args):
             c = verbinden(ip, timeout=3.0)
             continue
         eintraege = [r[i:i + 4] for i in range(3, len(r) - 3, 4)]
+        if not getattr(args, "alle", False):
+            # nur echte Einträge: Bit 0 aktiv, Bit 2 vorgemerkt, Bit 3 bestätigt. 0x40/0x50 = Test nicht abgeschlossen
+            eintraege = [e for e in eintraege if e[3] & 0x0D]
         gesamt += len(eintraege)
         aus(f"0x{sg:02X} {SG_NAMEN.get(sg, '')}: {len(eintraege)} Einträge")
         for e in eintraege:
             code = (e[0] << 16) | (e[1] << 8) | e[2]
-            aktiv = "aktiv" if e[3] & 0x01 else "gespeichert"
+            aktiv = "aktiv" if e[3] & 0x01 else "gespeichert" if e[3] & 0x08 else "vorgemerkt" if e[3] & 0x04 else "kein Fehler"
             aus(f"   {code:06X}   Status 0x{e[3]:02X} ({aktiv})   – Klartext in ISTA")
     c.close()
     aus(f"Total {gesamt} Einträge in {len(args.sg)} Steuergeräten.")
@@ -410,6 +413,7 @@ def main():
         s.add_argument("--sg", type=hexzahl, nargs="+", default=[0x12], help="Steuergeräte-Adresse(n) hex, z. B. 12")
         if name == "fehler":
             s.add_argument("--ausgabe", help="Ergebnis zusätzlich als Textdatei speichern")
+            s.add_argument("--alle", action="store_true", help="auch Einträge ohne Fehler (Test nicht abgeschlossen)")
         if name == "lesen":
             s.add_argument("--did", type=hexzahl, nargs="+", required=True, help="DID(s) hex, z. B. F190")
         if name == "loggen":

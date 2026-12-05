@@ -115,7 +115,8 @@ void werte_aktualisieren(uint32_t now) {
     w[K_BATT] = 14.2f;
     w[K_TEMPO] = 60.0f + 80.0f * last;
     w[K_GETRIEBE] = 45.0f + fmodf(t * 1.0f, 60.0f);
-    w[K_VTG] = 10.0f + 60.0f * last;
+    w[K_VTG] = 10.0f + 250.0f * last;
+    w[K_GANG] = 1.0f + (int)(last * 7.0f);
     for (bool &o : werte.ok) o = true;
     werte.can = CanStatus::Demo;
 #elif QUELLE_MHD
@@ -141,7 +142,7 @@ void werte_aktualisieren(uint32_t now) {
     for (int i = 0; i < MHD_N_KANAELE && n < (int)sizeof roh - 40; ++i)
         n += snprintf(roh + n, sizeof roh - n, d.ok_k[i] ? "%04X %s %ld\n" : "%04X %s --\n", MHD_KANAELE[i].did,
                       MHD_KANAELE[i].kurz, (long)d.roh_k[i]);
-    for (int i = 0; i < MHD_N_BEOBACHTEN && n < (int)sizeof roh - 40; ++i)
+    for (int i = 0; i < MHD_N_BEOBACHTEN && i < 4 && n < (int)sizeof roh - 40; ++i)   // höchstens 4 Zeilen
         n += snprintf(roh + n, sizeof roh - n, d.ok_b[i] ? "%04X %s %ld\n" : "%04X %s --\n", MHD_BEOBACHTEN[i].did,
                       MHD_BEOBACHTEN[i].kurz, (long)d.roh_b[i]);
     snprintf(roh + n, sizeof roh - n, "ANFRAGEN/S %lu\nLOG %lu KB%s", (unsigned long)d.anfragen_pro_s,

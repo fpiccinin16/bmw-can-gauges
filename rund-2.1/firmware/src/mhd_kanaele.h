@@ -4,15 +4,15 @@
 // Regel (AGENTS.md Nr. 4): nur Kennungen und Skalierungen aus eigenen Messungen eintragen und die Quelle
 // nennen. Kanäle ohne Eintrag zeigen keine Seite. Noch zu finden (Messfahrt mit Suchlauf):
 //   Ladedruck, Öldruck, Ansaugluft, Aussentemperatur, Gaspedal, Raildruck, Lambda, Bordspannung.
-//   Getriebeöltemperatur (Getriebe-Steuergerät EGS, 0x18) und VTG-Kupplung (Verteilergetriebe, Adresse
-//   noch aus der Steuergeräte-Liste bestimmen): erst Scan mit bmw-enet (Menü 7), dann hier eintragen.
+//   Gang (Getriebe 4004) gefunden; Getriebeöl und VTG vorläufig, siehe unten.
+//   Steuergeräte aus dem Scan 5.12.2026: 0x18 Getriebe (EGS), 0x19 VTG («ATC350»).
 //
 // Wert = (Rohwert * faktor + offset); bei relativ=true zusätzlich minus P_UMGEBUNG_BAR (Ladedruck).
 #include <stdint.h>
 
 #include "kanaele.h"
 
-constexpr uint8_t SG_DME = 0x12, SG_EGS = 0x18;   // Adressen wie in bmw_enet.py (SG_NAMEN)
+constexpr uint8_t SG_DME = 0x12, SG_EGS = 0x18, SG_VTG = 0x19;   // Adressen wie in bmw_enet.py (SG_NAMEN)
 
 struct MhdKanal {
     Kanal kanal;
@@ -34,9 +34,17 @@ static const MhdKanal MHD_KANAELE[] = {
     {K_KUEHL, SG_DME, 0x4300, 1, false, 0.75f, -48.0f, false, false, "KUEHL"},
     // 4408: /10 °C. Kaltstart 5.12.2026: folgt 4300 langsamer und gleichmässig (13,8 -> 93 °C) -> Öl.
     {K_OEL, SG_DME, 0x4408, 2, false, 0.1f, 0.0f, false, false, "OEL"},
-    // 4AB1: 0 bei Stillstand, 7000–10890 beim Fahren (Messfahrten 5.12.2026) -> /100 km/h. VORLÄUFIG:
-    // Skalierung noch mit dem Tacho vergleichen.
-    {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.01f, 0.0f, false, true, "TEMPO"},
+    // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: bei Tacho 50 km/h zeigte /100 66 km/h)
+    // -> 0,01 * 50/66 = 0,00758. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
+    {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00758f, 0.0f, false, true, "TEMPO"},
+    // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
+    {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
+    // Getriebe DA25: steigt mit der Fahrt 0x66 -> 0x85; x-40 = 62 -> 93 °C. VORLÄUFIG: Offset beim Kaltstart prüfen
+    // (muss dann nahe der Aussentemperatur liegen). Weitere Kandidaten DA12, DA26 werden protokolliert.
+    {K_GETRIEBE, SG_EGS, 0xDA25, 2, false, 1.0f, -40.0f, false, false, "GETR"},
+    // VTG 4003 (Byte 0–1): Grundwert 2500 bei konstanter Fahrt (Kupplung offen), steigt beim Beschleunigen bis ~2800
+    // (Messfahrt 6.12.2026). VORLÄUFIG: angezeigt wird Rohwert minus 2500, Einheit noch offen.
+    {K_VTG, SG_VTG, 0x4003, 2, false, 1.0f, -2500.0f, false, true, "VTG"},
 };
 
 // Nur beobachten (Rohwert-Seite + Protokoll), noch keinem Kanal zugeordnet
@@ -48,12 +56,17 @@ struct MhdBeobachten {
     bool schnell;       // jeden Durchgang lesen (Druck-Kandidaten für den Ladedruck)
 };
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
-    {SG_DME, 0x4704, 2, "4704 LD?", true},   // ~4100 konstant, steigt unter Last (4307) -> Druck vor Drosselklappe?
-    {SG_DME, 0x4653, 2, "4653 ?", true},     // ~3200, fällt unter Last (2065)
-    {SG_DME, 0x4612, 2, "4612 ?", true},     // fällt ohne Last auf ~die Hälfte; als Ladedruck nur negativ
-    {SG_DME, 0x4806, 1, "4806 ANS?", false},  // 86 -> 111, steigt langsam -> Ansaugluft? (x*0,75-48 = 16–35 °C)
-    {SG_DME, 0x4A0E, 1, "4A0E AUS?", false},  // 58–60 bei Kombi +5,5 °C, 64–65 bei der 2. Fahrt -> Aussentemp.?
-    {SG_DME, 0x4A85, 2, "4A85 LAM?", true},  // 33000–34900 (/32768 = 1,01–1,06) -> Lambda?
+    // Ladedruck-Kandidaten: steigen beim Beschleunigen (Messfahrt 6.12.2026), Volllast fehlt noch -> schnell lesen
+    {SG_DME, 0x4A24, 2, "4A24 ?", true},
+    {SG_DME, 0x4A2D, 2, "4A2D ?", true},
+    {SG_DME, 0x4A2F, 2, "4A2F ?", true},
+    {SG_DME, 0x4A06, 2, "4A06 ?", true},
+    {SG_DME, 0x4603, 2, "4603 ?", false},
+    {SG_DME, 0x4704, 2, "4704 ?", false},   // ~4100, steigt nicht mit Last -> eher kein Ladedruck
+    {SG_DME, 0x4A85, 2, "4A85 LAM?", false},
+    {SG_EGS, 0xDA12, 2, "DA12 GETR?", false},
+    {SG_EGS, 0xDA26, 2, "DA26 GETR?", false},
+    {SG_VTG, 0x4002, 2, "VTG 4002", true},   // läuft mit 4003 mit (Soll/Ist?)
 };
 
 constexpr int MHD_N_KANAELE = sizeof(MHD_KANAELE) / sizeof(MHD_KANAELE[0]);

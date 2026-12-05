@@ -37,3 +37,13 @@ Skalierungen erst mit Referenz (MHD-App / ISTA) festlegen.
 - 0x18 Getriebe: 209 Kennungen in 4000–4FFF und D000–DFFF, u. a. Statustexte («6.Gang», «WKgeoeffnet», «NichtGetreten»). Getriebeöltemperatur noch nicht zugeordnet (Kandidat 4301).
 - 0x19 VTG: 21 Kennungen in 4000–463F, Software-Kennungen «ATC350 …» in 4100–4105.
 - 0x1C: 37 Kennungen in D000–DFFF, teils Gleitkommazahlen (vermutlich Allrad-Momentenverteilung).
+
+## Messfahrt 6.12.2026 (warm, ohne Volllast)
+
+- Tempo 4AB1: Tacho 50 km/h = Rohwert 6600 -> Faktor 0,00758 (statt /100).
+- Getriebe 0x18: 4004 = Gang als Text («1.Gang» … «8.Gang», «R-Gang»), 4003 = Wandlerkupplung, 4416 = Bremse,
+  4418 = Fahrtrichtung. Getriebeöl-Kandidaten DA25 (bester), DA12, DA26 – Offset beim Kaltstart prüfen.
+- VTG 0x19: 4003 und 4002 (Byte 0–1) stehen bei konstanter Fahrt auf 2500 (Kupplung offen), steigen beim
+  Beschleunigen bis ~2800.
+- Ladedruck-Kandidaten (steigen beim Beschleunigen): 4A24, 4A2D, 4A2F, 4A06. 4704 steigt nicht mit Last.
+- Fehlerspeicher: alle Einträge Status 0x40/0x50 (Test nicht abgeschlossen) -> keine Fehler.

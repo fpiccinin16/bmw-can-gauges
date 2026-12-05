@@ -18,6 +18,7 @@ enum Kanal : uint8_t {
     K_BATT,       // Bordspannung V
     K_TEMPO,      // Geschwindigkeit km/h
     K_GETRIEBE,   // Getriebeöltemperatur °C (Steuergerät EGS)
-    K_VTG,        // Verteilergetriebe: Kupplung (Anteil zur Vorderachse) % – Einheit nach dem Scan prüfen
+    K_VTG,        // Verteilergetriebe: Kupplungsmoment (Rohwert über Grundwert, Einheit noch offen)
+    K_GANG,       // eingelegter Gang: 1–8, -1 = R, 0 = N/P
     N_KANAL
 };

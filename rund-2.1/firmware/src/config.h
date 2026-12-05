@@ -42,7 +42,7 @@
 #define MHD_LOG_SERIAL 1
 // Ist das Mitschreibprogramm (firmware_bin/mhd_fahrt.bat) offen, zusätzlich pro Durchgang so viele
 // Kennungen aus src/mhd_suchliste.h lesen (Suche nach dem Ladedruck). Mit MHD_MESSLOG läuft er auch ohne Laptop.
-#define MHD_SUCHE_PRO_DURCHGANG 6
+#define MHD_SUCHE_PRO_DURCHGANG 4
 // Messprotokoll im Flash des Displays (ca. 3,3 MB = rund 2 h Fahrt mit Suchlauf). Läuft bei jedem Start
 // automatisch weiter, bis der Speicher voll ist. Abholen/Löschen: 3 s drücken -> WLAN F20-UPDATE -> 192.168.4.1
 #define MHD_MESSLOG 1

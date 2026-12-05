@@ -107,15 +107,22 @@ void fehlerspeicher_lesen() {
         int n = uds_anfrage(e.sg, uds, sizeof uds, a, sizeof a, 3000);
         if (n < 0) { e.zustand = n; continue; }
         // Antwort: 59 02 <Maske> dann je 4 Byte: 3 Byte Code + 1 Byte Status
+        // Nur echte Einträge zählen: Status-Bit 0 (aktiv), 2 (vorgemerkt) oder 3 (bestätigt/gespeichert).
+        // Einträge mit 0x40/0x50 («Test noch nicht abgeschlossen») sind keine Fehler (Messfahrt 5.12.2026).
         e.zustand = 0;
-        e.anzahl = n >= 3 ? (n - 3) / 4 : 0;
-        for (int k = 0; k < e.anzahl && k < MHD_FEHLER_MAX; ++k) {
+        int alle = n >= 3 ? (n - 3) / 4 : 0;
+        e.anzahl = 0;
+        for (int k = 0; k < alle; ++k) {
             const uint8_t *r = a + 3 + 4 * k;
-            e.code[k] = (uint32_t)r[0] << 16 | r[1] << 8 | r[2];
-            e.status[k] = r[3];
+            if (!(r[3] & 0x0D)) continue;
+            if (e.anzahl < MHD_FEHLER_MAX) {
+                e.code[e.anzahl] = (uint32_t)r[0] << 16 | r[1] << 8 | r[2];
+                e.status[e.anzahl] = r[3];
+            }
+            ++e.anzahl;
 #if MHD_MESSLOG
             char z[40];
-            snprintf(z, sizeof z, "%lu;F%02X;%06lX%02X", (unsigned long)millis(), e.sg, (unsigned long)e.code[k], e.status[k]);
+            snprintf(z, sizeof z, "%lu;F%02X;%02X%02X%02X%02X", (unsigned long)millis(), e.sg, r[0], r[1], r[2], r[3]);
             messlog_zeile(z);
 #endif
         }
@@ -157,7 +164,16 @@ bool wert(uint8_t sg, uint16_t did, int bytes, bool vorzeichen, int32_t &v) {
 bool kanal_lesen(int i) {
     const MhdKanal &k = MHD_KANAELE[i];
     int32_t v = 0;
-    bool ok = wert(k.sg, k.did, k.bytes, k.vorzeichen, v);
+    bool ok;
+    if (k.bytes == 0) {   // Gang als Text vom Getriebe: "1.Gang" … "8.Gang", "R-Gang"
+        uint8_t b[16];
+        int n = uds_lesen(k.sg, k.did, b, sizeof b);
+        protokoll(k.sg, k.did, b, n);
+        ok = n >= 1;
+        if (ok) v = (b[0] >= '1' && b[0] <= '9') ? b[0] - '0' : b[0] == 'R' ? -1 : 0;   // 0 = N/P/sonst
+    } else {
+        ok = wert(k.sg, k.did, k.bytes, k.vorzeichen, v);
+    }
     portENTER_CRITICAL(&mux);
     daten.ok_k[i] = ok;
     if (ok) {
