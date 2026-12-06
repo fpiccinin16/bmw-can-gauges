@@ -1,5 +1,10 @@
 """
-Halter für das Waveshare ESP32-S3-Touch-LCD-2.1 an der linken Lüftungsdüse des BMW F20 – CadQuery.
+Halter für das Waveshare ESP32-S3-Touch-LCD-2.1 an einer Lüftungsdüse des BMW F20 – CadQuery.
+
+VARIANTE = "flach" (Standard, 6.12.2026): nur Display + USB-C (Betrieb über MHD-WLAN), Gehäuse so flach wie
+möglich, Lüftungsclip direkt am Deckel mit festem Winkel zum Fahrer (YAW). Display rechts vom Fahrer
+(mittlere Düse) -> Display dreht sich nach links. Teile: gehaeuse_flach, deckel_flach.
+VARIANTE = "gopro": frühere Bauform mit Platz für CAN-Modul/DC-DC, GoPro-Gelenk und separatem Clip.
 
 Masse aus dem Waveshare-Massbild (Flat Touch Panel Version, Rückseite):
   Glas Ø 75,00 ± 0,1 · aktive Fläche Ø 53,28 · Platine Ø 66,00 (konzentrisch)
@@ -33,6 +38,8 @@ import os
 
 import cadquery as cq
 
+VARIANTE = "flach"    # "flach" oder "gopro" (siehe oben)
+
 # ======================= Board (Waveshare-Massbild) =======================
 BOARD_D = 75.0        # Glas
 ACTIVE_D = 53.28      # aktive Fläche
@@ -53,7 +60,8 @@ WALL = 2.5
 LIP = 2.0             # Frontlippe
 WINDOW_D = ACTIVE_D + 1.0
 GASKET = 0.5          # Moosgummiring 1 mm zwischen Glas und Lippe, gedrückt auf 0,5 mm
-BACK_SPACE = 17.2     # Buchsen-Oberkante bis Deckel-Innenseite = Länge der Pfosten. 17,2 hält die Gehäusetiefe
+BACK_SPACE = 6.5 if VARIANTE == "flach" else 17.2   # flach: höchstes Bauteil (COMP_H 5) + 1,5 mm Luft.
+# Buchsen-Oberkante bis Deckel-Innenseite = Länge der Pfosten. 17,2 hält die Gehäusetiefe
                       # wie beim ersten Testdruck (30,5 mm) -> nur der Deckel muss neu gedruckt werden
 HOOD = True           # Sonnenblende oben
 HOOD_ANGLE, HOOD_DEPTH, HOOD_T = 150.0, 10.0, 2.0
@@ -111,7 +119,9 @@ CLIP_L = 20.0         # wie tief die Klemme zwischen die Lamellen greift
 CLIP_W = 14.0
 JAW_T = 2.4
 SUPPORT_L = 18.0      # Stütze nach unten gegen die Düse (0 = ohne)
-YAW = 15.0            # Drehung zum Fahrer in Grad (Vorzeichen umdrehen, falls falsch herum)
+YAW = -15.0           # Drehung zum Fahrer in Grad. Display rechts vom Fahrer -> nach links drehen (negativ).
+                      # Falls falsch herum: Vorzeichen umdrehen.
+CLIP_Y = 0.0          # Höhe des Clips am Deckel (0 = Displaymitte), flache Variante
 
 # ======================= abgeleitet =======================
 R_IN = (BOARD_D + 2 * CLEAR) / 2
@@ -273,12 +283,14 @@ def deckel():
                 y = py + sy * (PERF_H / 2 - PERF_HOLE_INSET)
                 lid = lid.union(zcyl(3.5, DEPTH - PERF_BOSS_H, DEPTH, x, y))
                 lid = lid.cut(zcyl(M25_INSERT_D / 2, DEPTH - PERF_BOSS_H, DEPTH - PERF_BOSS_H + M25_INSERT_L, x, y))
-    else:
+    elif VARIANTE != "flach":
         # CAN-Modul und DC/DC je in einem Schnapp-Halter, Stiftseite zeigt nach -y (zur Kabelverschraubung)
         for m in (CAN_MOD, DCDC_MOD):
             lid = lid.union(modul_halter(m))
         if ELKO_HALTER:
             lid = lid.union(elko_halter())
+    if VARIANTE == "flach":
+        return lid.union(clip_direkt())   # kein Gelenk, keine Verschraubung: Kabel geht durchs USB-Fenster
     # Dome für den Adapter (M4-Einschmelzmuttern von hinten)
     for sx in (-1, 1):
         x = sx * MOUNT_SPACING / 2
@@ -349,10 +361,50 @@ def lueftungsclip():
     return clip.union(f)
 
 
+def clip_direkt():
+    """Flache Variante: Klemme direkt hinten am Deckel, um YAW zum Fahrer gedreht. Ein Keil füllt den Spalt
+    zwischen Deckel und schräger Klemmenbasis. Lokal: z = 0 an der Basis, + = in die Düse."""
+    block_w, block_h, block_d = CLIP_W + 4.0, 18.0, 6.0
+    block = cq.Workplane("XY").rect(block_w, block_h).extrude(block_d).edges("|Z").fillet(2)
+    gap = SLAT_T - 0.2
+    jaws = None
+    for sy in (1, -1):
+        yc = sy * (gap / 2 + JAW_T / 2)
+        jaw = cq.Workplane("XY").workplane(offset=block_d - 0.01).center(0, yc).rect(CLIP_W, JAW_T).extrude(CLIP_L)
+        jaws = jaw if jaws is None else jaws.union(jaw)
+    barb = (cq.Workplane("YZ").moveTo(-gap / 2, block_d + CLIP_L - 4).lineTo(-gap / 2 + 0.6, block_d + CLIP_L - 2.5)
+            .lineTo(-gap / 2, block_d + CLIP_L - 1).close().extrude(CLIP_W).translate((-CLIP_W / 2, 0, 0)))
+    clip = block.union(jaws).union(barb)
+    for sy in (1, -1):
+        cham = (cq.Workplane("YZ").moveTo(sy * gap / 2, block_d + CLIP_L + 0.01)
+                .lineTo(sy * (gap / 2 + 1.2), block_d + CLIP_L + 0.01).lineTo(sy * gap / 2, block_d + CLIP_L - 1.5).close()
+                .extrude(CLIP_W + 2).translate((-CLIP_W / 2 - 1, 0, 0)))
+        clip = clip.cut(cham)
+    if SUPPORT_L > 0:   # Stütze nach unten gegen die Düse
+        arm = cq.Workplane("XY").center(0, -block_h / 2 - SUPPORT_L / 2 + 2).rect(8, SUPPORT_L).extrude(4)
+        pad = cq.Workplane("XY").center(0, -block_h / 2 - SUPPORT_L + 2).rect(14, 4).extrude(block_d).edges("|Z").fillet(1.5)
+        clip = clip.union(arm).union(pad)
+    # drehen und so weit nach hinten schieben, dass die tiefste Ecke der Basis gerade auf dem Deckel liegt
+    a = math.radians(YAW)
+    half = block_w / 2
+    lift = half * abs(math.sin(a)) + 0.5
+    clip = clip.rotate((0, 0, 0), (0, 1, 0), YAW).translate((0, CLIP_Y, DEPTH + LID_T + lift))
+    # Keil: Viereck in der xz-Ebene von der Deckelfläche bis zur gedrehten Basis, über die Höhe des Blocks
+    z0 = DEPTH + LID_T
+    xr, zr = half * math.cos(a), z0 + lift - half * math.sin(a)
+    xl, zl = -half * math.cos(a), z0 + lift + half * math.sin(a)
+    keil = (cq.Workplane("XZ").polyline([(xl, z0 - 0.5), (xr, z0 - 0.5), (xr, zr + 0.3), (xl, zl + 0.3)]).close()
+            .extrude(block_h / 2, both=True).translate((0, CLIP_Y, 0)))
+    return keil.union(clip)
+
+
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "export")
     os.makedirs(out, exist_ok=True)
-    parts = {"gehaeuse": gehaeuse(), "deckel": deckel(), "gopro_adapter": gopro_adapter(), "lueftungsclip": lueftungsclip()}
+    if VARIANTE == "flach":
+        parts = {"gehaeuse_flach": gehaeuse(), "deckel_flach": deckel()}
+    else:
+        parts = {"gehaeuse": gehaeuse(), "deckel": deckel(), "gopro_adapter": gopro_adapter(), "lueftungsclip": lueftungsclip()}
     for name, part in parts.items():
         cq.exporters.export(part, os.path.join(out, f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         cq.exporters.export(part, os.path.join(out, f"{name}.step"))
