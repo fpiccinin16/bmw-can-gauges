@@ -118,6 +118,7 @@ void werte_aktualisieren(uint32_t now) {
     w[K_VTG] = 10.0f + 250.0f * last;
     w[K_GANG] = 1.0f + (int)(last * 7.0f);
     w[K_LUFTMASSE] = 15.0f + 380.0f * last;
+    w[K_DROSSEL] = 100.0f * last;
     for (bool &o : werte.ok) o = true;
     werte.can = CanStatus::Demo;
 #elif QUELLE_MHD

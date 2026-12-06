@@ -47,3 +47,11 @@ Skalierungen erst mit Referenz (MHD-App / ISTA) festlegen.
   Beschleunigen bis ~2800.
 - Ladedruck-Kandidaten (steigen beim Beschleunigen): 4A24, 4A2D, 4A2F, 4A06. 4704 steigt nicht mit Last.
 - Fehlerspeicher: alle Einträge Status 0x40/0x50 (Test nicht abgeschlossen) -> keine Fehler.
+
+## Kaltstart 6.12.2026 (Zündung an ohne Motor am Anfang und Schluss, Kombi +7,0 °C -> -2,5 °C)
+
+- 4204 = Aussentemperatur x*0,75-48: 6,8 °C / -3,0 °C – bestätigt.
+- 4609 = Bordspannung /10 V: 13,0–13,4 aus, 14,6–14,8 läuft, 15,6 beim Rekuperieren (460C gleicher Verlauf, x*0,025).
+- 480C = Drosselklappe (bewegt sich mit dem Gaspedal bei stehendem Motor, 0 -> 6376), /64 = %. Kein Saugrohrdruck!
+- 4436 bei stehendem Motor nur 1000–1275 -> kein Drucksensor (eher Soll-/Lastwert). Echter Saugrohr-/Ladedrucksensor fehlt noch.
+- Getriebe DA25 x-48 °C (24 °C kalt, 107 °C warm).

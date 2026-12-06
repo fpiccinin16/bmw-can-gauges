@@ -37,12 +37,19 @@ static const MhdKanal MHD_KANAELE[] = {
     // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: Tacho 50 km/h -> /100 zeigte 66,
     // Tacho 80 km/h -> /100 zeigte 106) -> 0,01 * 0,756 = 0,00756. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
     {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00756f, 0.0f, false, true, "TEMPO"},
-    // 480C: Saugrohrdruck (nach der Drosselklappe) = Ladedruck wie bei einer klassischen Anzeige, VORLÄUFIG.
-    // Messfahrt 6.12.2026, gleiche Umrechnung wie 4436 (Druck vor der Drosselklappe, Leerlauf 2560 = Umgebung 0,94 bar
-    // -> 0,000367 bar je Schritt): Schiebebetrieb ~500 = -0,76 bar, Leerlauf 950–1070 = -0,55…-0,6 bar,
-    // Fahrt 1300–1900 = -0,45…-0,25 bar, Vollgas 5700–6000 = +1,2…+1,3 bar (etwas über 4436 -> Umrechnung prüfen).
-    // Anzeige relativ zur Umgebung (P_UMGEBUNG_BAR). Auf Wunsch nur dieser Druck auf dem Display (Fabio, 6.12.2026).
-    {K_LADE, SG_DME, 0x480C, 2, false, 0.000367f, 0.0f, true, true, "SAUGR"},
+    // 4436: als Ladedruck angezeigt, VORLÄUFIG. Leerlauf ~2500, Vollgas-Plateau 5340–5450 (6.12.2026). Achtung: bei
+    // stehendem Motor nur ~1000–1275 statt Umgebungsdruck (Kaltstart 6.12.2026) -> vermutlich kein Drucksensor,
+    // sondern ein Sollwert/Lastwert. Der echte Saugrohr-/Ladedrucksensor ist noch nicht gefunden.
+    {K_LADE, SG_DME, 0x4436, 2, false, 0.000367f, 0.0f, true, true, "LADE?"},
+    // 480C: Drosselklappe. Bei stehendem Motor und Zündung an bewegt sich der Wert beim Gasgeben 0 -> 6376
+    // (Fabio, 6.12.2026), Schiebebetrieb ~500, Leerlauf ~1000, Vollgas ~6000 -> /64 = % (6376 ≈ 100 %).
+    {K_DROSSEL, SG_DME, 0x480C, 2, false, 1.0f / 64.0f, 0.0f, false, true, "DK"},
+    // 4204: Aussentemperatur, x*0,75-48 °C. Kaltstart 6.12.2026: 73 -> 6,8 °C bei Kombi +7,0 °C, am Schluss
+    // 60 -> -3,0 °C bei Kombi -2,5 °C. Bestätigt (zwei Vergleichspunkte).
+    {K_AUSSEN, SG_DME, 0x4204, 1, false, 0.75f, -48.0f, false, false, "AUSSEN"},
+    // 4609: Bordspannung, /10 V. Motor aus 13,0–13,4 V, Motor läuft 14,6–14,8 V, kurz 15,6 V beim
+    // Rekuperieren (Kaltstart 6.12.2026). Gleicher Verlauf wie 460C (x*0,025).
+    {K_BATT, SG_DME, 0x4609, 1, false, 0.1f, 0.0f, false, false, "BATT"},
     // 4806: Ansaugluft, x*0,75-48 °C (gleiche Skalierung wie 4300). Steigt langsam mit der Fahrt, 86–117 = 16–40 °C
     // (Messfahrten 5./6.12.2026). VORLÄUFIG: beim Kaltstart prüfen (muss dann nahe der Aussentemperatur liegen).
     {K_ANSAUG, SG_DME, 0x4806, 1, false, 0.75f, -48.0f, false, false, "ANSAUG"},
@@ -51,9 +58,9 @@ static const MhdKanal MHD_KANAELE[] = {
     {K_LUFTMASSE, SG_DME, 0x4600, 2, false, 0.1f, 0.0f, false, true, "LUFT"},
     // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
     {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
-    // Getriebe DA25: steigt mit der Fahrt 0x66 -> 0x85; x-40 = 62 -> 93 °C. VORLÄUFIG: Offset beim Kaltstart prüfen
-    // (muss dann nahe der Aussentemperatur liegen). Weitere Kandidaten DA12, DA26 werden protokolliert.
-    {K_GETRIEBE, SG_EGS, 0xDA25, 2, false, 1.0f, -40.0f, false, false, "GETR"},
+    // Getriebe DA25: x-48 °C. Bei stehendem Motor am Morgen 72 -> 24 °C, Motoröl 19,5–23 °C, Kühlmittel 25 °C
+    // (6.12.2026); warm 155 -> 107 °C wie das Motoröl. (-40 ergab 8 °C zu viel.) Kandidaten DA12/DA26 im Protokoll.
+    {K_GETRIEBE, SG_EGS, 0xDA25, 2, false, 1.0f, -48.0f, false, false, "GETR"},
     // VTG 4003 (Byte 0–1): Grundwert 2500 bei konstanter Fahrt (Kupplung offen), steigt beim Beschleunigen; höchster
     // Wert bisher 3415 beim Vollgas-Anfahren (6.12.2026). Einheit unbekannt -> Anzeige RELATIV in %:
     // (Rohwert - 2500) / 10, d. h. 100 % = 1000 über dem Grundwert (knapp über dem bisherigen Höchstwert 915).
@@ -71,7 +78,6 @@ struct MhdBeobachten {
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
     // Ladedruck-Kandidaten aus dem Vollgas-Zug 6.12.2026 (je nur ein Messpunkt unter Volllast) -> schnell lesen
     {SG_DME, 0x4A58, 2, "4A58 LD?", true},   // Leerlauf ~10000, Fahrt ~10500, Beschleunigen 11300–13600
-    {SG_DME, 0x4436, 2, "4436 VOR DK", false},   // Druck vor der Drosselklappe (nur Protokoll/Rohwerte)
     {SG_DME, 0x4A06, 2, "4A06 ?", true},     // sonst 550–1000, Vollgas 3559
     {SG_DME, 0x4A24, 2, "4A24 ?", false},
     {SG_DME, 0x4603, 2, "4603 ?", false},

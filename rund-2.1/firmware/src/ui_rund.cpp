@@ -72,6 +72,7 @@ const KanalInfo INFO[N_KANAL] = {
     {"VTG KUPPLUNG", "VTG", "%", 0.0f, 100.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"GANG", "GANG", "", 0.0f, 8.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"LUFTMASSE", "LUFTMASSE", "KG/H", 0.0f, 600.0f, 0.0f, NAN, NAN, 0, 0, false},
+    {"DROSSELKLAPPE", "DROSSELKL.", "%", 0.0f, 100.0f, 0.0f, NAN, NAN, 0, 0, false},
 };
 
 // Seite -> {Haupt, oben, unten}. Reihenfolge = Reihenfolge beim Wischen.
@@ -81,6 +82,7 @@ const uint8_t SEITEN[][3] = {
     {K_DREHZ, K_GANG, K_GASPEDAL},     {K_GASPEDAL, K_DREHZ, K_LADE},    {K_RAIL, K_LAMBDA, K_LADE},
     {K_LAMBDA, K_RAIL, K_GASPEDAL},    {K_BATT, K_AUSSEN, K_TEMPO},      {K_TEMPO, K_GANG, K_DREHZ},       {K_GETRIEBE, K_OEL, K_VTG},
     {K_VTG, K_GANG, K_GETRIEBE},       {K_GANG, K_TEMPO, K_DREHZ},       {K_LUFTMASSE, K_LADE, K_ANSAUG},
+    {K_DROSSEL, K_LADE, K_DREHZ},
 };
 constexpr int N_SEITEN_MAX = sizeof(SEITEN) / sizeof(SEITEN[0]);
 #ifndef UI_ROH_SEITE

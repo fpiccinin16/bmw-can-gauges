@@ -104,6 +104,7 @@ static void mhd_uebernehmen() {
             case K_BATT: vehicle::set(CH_BATTERY, v); break;
             case K_GETRIEBE: vehicle::set(CH_GEARBOX_TEMP, v); break;
             case K_GANG: if (v >= 0) vehicle::set(CH_GEAR, v); break;   // R wird nicht angezeigt
+            case K_DROSSEL: break;   // keine Kachel
             default: break;   // Ladedruck usw.: noch keine Kachel im eckigen Display
         }
     }

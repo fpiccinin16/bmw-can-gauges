@@ -21,5 +21,6 @@ enum Kanal : uint8_t {
     K_VTG,        // Verteilergetriebe: Kupplungsmoment (Rohwert über Grundwert, Einheit noch offen)
     K_GANG,       // eingelegter Gang: 1–8, -1 = R, -2 = P, 0 = N
     K_LUFTMASSE,  // Luftmasse kg/h
+    K_DROSSEL,    // Drosselklappe %
     N_KANAL
 };
