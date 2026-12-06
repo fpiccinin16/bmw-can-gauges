@@ -37,10 +37,13 @@ static const MhdKanal MHD_KANAELE[] = {
     // 4AB1: 0 bei Stillstand. Skalierung mit dem Tacho (Fabio, 6.12.2026: Tacho 50 km/h -> /100 zeigte 66,
     // Tacho 80 km/h -> /100 zeigte 106) -> 0,01 * 0,756 = 0,00756. Passt zur Übersetzung (8. Gang ~59 km/h je 1000 U/min).
     {K_TEMPO, SG_DME, 0x4AB1, 2, false, 0.00756f, 0.0f, false, true, "TEMPO"},
-    // 4436: als Ladedruck angezeigt, VORLÄUFIG. Leerlauf ~2500, Vollgas-Plateau 5340–5450 (6.12.2026). Achtung: bei
-    // stehendem Motor nur ~1000–1275 statt Umgebungsdruck (Kaltstart 6.12.2026) -> vermutlich kein Drucksensor,
-    // sondern ein Sollwert/Lastwert. Der echte Saugrohr-/Ladedrucksensor ist noch nicht gefunden.
-    {K_LADE, SG_DME, 0x4436, 2, false, 0.000367f, 0.0f, true, true, "LADE?"},
+    // 5813: Saugrohrdruck NACH der Drosselklappe (1 Byte). Standtest 6.12.2026 (stand_saugrohr.csv): Leerlauf 21–22,
+    // beim schlagartigen Gaswegnehmen 15–16 (Unterdruck stärker als im Leerlauf), Gasstoss im Stand bis 75, Motor aus
+    // + Zündung an konstant 81 (= Umgebungsdruck). Messfahrt 6.12.2026: höchster Wert 164.
+    // Faktor aus Umgebungsdruck ~0,94 bar (ca. 670 m ü. M.) / 81 = 0,0116 bar. Gegenprobe: höchster Wert 164 ->
+    // 1,90 bar absolut, gleich wie der Höchstwert von 4436 (Druck vor der Drosselklappe). VORLÄUFIG: Faktor nur über
+    // den Umgebungsdruck abgeleitet. 58BC verhält sich gleich (Rohwert-Seite).
+    {K_LADE, SG_DME, 0x5813, 1, false, 0.0116f, 0.0f, true, true, "SAUGR"},
     // 480C: Drosselklappe. Bei stehendem Motor und Zündung an bewegt sich der Wert beim Gasgeben 0 -> 6376
     // (Fabio, 6.12.2026), Schiebebetrieb ~500, Leerlauf ~1000, Vollgas ~6000 -> /64 = % (6376 ≈ 100 %).
     {K_DROSSEL, SG_DME, 0x480C, 2, false, 1.0f / 64.0f, 0.0f, false, true, "DK"},
@@ -76,9 +79,10 @@ struct MhdBeobachten {
     bool schnell;       // jeden Durchgang lesen (Druck-Kandidaten für den Ladedruck)
 };
 static const MhdBeobachten MHD_BEOBACHTEN[] = {
-    // Ladedruck-Kandidaten aus dem Vollgas-Zug 6.12.2026 (je nur ein Messpunkt unter Volllast) -> schnell lesen
-    {SG_DME, 0x4A58, 2, "4A58 LD?", true},   // Leerlauf ~10000, Fahrt ~10500, Beschleunigen 11300–13600
-    {SG_DME, 0x4A06, 2, "4A06 ?", true},     // sonst 550–1000, Vollgas 3559
+    // 4436: vermutlich Ladedruck VOR der Drosselklappe, x*0,000367 bar abs. Leerlauf 0,93 (= Umgebung), Vollgas
+    // 1,90–1,96 (Messfahrten 6.12.2026). Nur zum Vergleich, angezeigt wird der Saugrohrdruck 5813.
+    {SG_DME, 0x4436, 2, "4436 LD VOR", true},
+    {SG_DME, 0x58BC, 1, "58BC SAUGR?", true},   // gleicher Verlauf wie 5813 (Standtest 6.12.2026)
     {SG_DME, 0x4A24, 2, "4A24 ?", false},
     {SG_DME, 0x4603, 2, "4603 ?", false},
     {SG_DME, 0x4704, 2, "4704 ?", false},   // ~4100, fällt unter Volllast (4012 -> 3716) -> Druck vor dem Verdichter?

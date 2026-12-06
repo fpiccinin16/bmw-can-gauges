@@ -55,3 +55,14 @@ Skalierungen erst mit Referenz (MHD-App / ISTA) festlegen.
 - 480C = Drosselklappe (bewegt sich mit dem Gaspedal bei stehendem Motor, 0 -> 6376), /64 = %. Kein Saugrohrdruck!
 - 4436 bei stehendem Motor nur 1000–1275 -> kein Drucksensor (eher Soll-/Lastwert). Echter Saugrohr-/Ladedrucksensor fehlt noch.
 - Getriebe DA25 x-48 °C (24 °C kalt, 107 °C warm).
+
+## Saugrohrdruck gefunden (6.12.2026)
+
+- Scan DME 5000-5FFF: 395 Kennungen (scan_12_5000_5FFF.csv), davon 128 veränderlich.
+- Kurzfahrt mit allen 380 (beobachtung_5xxx_fahrt.csv) war zu langsam (jeder Wert nur alle ~13 s).
+- Standtest mit den 128 (stand_saugrohr.csv): Leerlauf, 5x Gasstoss mit schlagartigem Loslassen, Motor aus + Zündung an.
+- **5813 (1 Byte) = Saugrohrdruck nach der Drosselklappe**: Leerlauf 21-22, Gas weg 15-16, Motor aus 81 (Umgebung),
+  Fahrt max. 164. Faktor 0,94 bar / 81 = 0,0116 bar (vorläufig). 58BC verhält sich gleich.
+- 4436 x 0,000367 = vermutlich Ladedruck vor der Drosselklappe: Leerlauf 0,93, Vollgas 1,90-1,96 bar abs.
+  Höchstwert passt zu 5813 (164 x 0,0116 = 1,90).
+- 5769 ist kein Druck (steigt im Schub mit der Drehzahl).
