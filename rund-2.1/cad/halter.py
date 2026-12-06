@@ -79,8 +79,8 @@ POCKETS = []          # Tasche für den 12-pol. Stecker entfällt (Testdruck 3.1
 # Fenster in der Wand für den USB-C-Stecker (Buchse «USB» = nativer USB, zum Flashen und für 5 V beim Testen).
 # Lage aus dem Foto abgeleitet (von hinten gesehen unten links, ca. 222°) – grosszügig, beim Probesitz prüfen.
 USB_FENSTER = True
-USB_ANGLE, USB_W = 222.0, 16.0       # Winkel der Buchse, Fensterbreite (USB-C-Stecker ca. 12,5 × 7 mm)
-USB_Z0, USB_Z1 = 6.0, 16.0           # Fensterhöhe ab Glasvorderseite (Buchse sitzt hinter der Platine)
+USB_ANGLE, USB_W = 222.0, 18.0   # 6.12.2026: 16 -> 18 mm       # Winkel der Buchse, Fensterbreite (USB-C-Stecker ca. 12,5 × 7 mm)
+USB_Z0, USB_Z1 = 3.0, 16.0   # 6.12.2026: vorne 6 -> 3 mm (Stecker stand vorne an); hinten bis 2,2 mm vor den Deckel           # Fensterhöhe ab Glasvorderseite (Buchse sitzt hinter der Platine)
 POCKET_DEPTH = 5.5    # wie weit die Tasche über die Bohrung hinausgeht
 
 # ======================= Deckel =======================
@@ -227,7 +227,7 @@ def gehaeuse():
         body = body.cut(radial_box(a, w, R_IN - 1, R_POCKET, PCB_Z - 1.0, DEPTH + 1, fillet=2.0))
     # Fenster für den USB-C-Stecker
     if USB_FENSTER:
-        body = body.cut(radial_box(USB_ANGLE, USB_W, R_IN - 1.0, R_OUT + 3.0, GLASS_Z + USB_Z0, GLASS_Z + USB_Z1, fillet=2.0))
+        body = body.cut(radial_box(USB_ANGLE, USB_W, R_IN - 1.0, R_OUT + 3.0, GLASS_Z + USB_Z0, min(GLASS_Z + USB_Z1, DEPTH - 2.2), fillet=2.0))
     # Einschmelzmuttern M2,5 in den Laschen (von hinten)
     for a in BOSS_ANGLES:
         x, y = boss_xy(a)
