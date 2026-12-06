@@ -92,3 +92,10 @@ Material **ASA oder PETG**, nicht PLA (verformt sich im Auto). 4 Wände, 30 % F�
 6. Clip auf eine Lamelle der linken Düse schieben, Stütze liegt unten auf.
 
 Zum Aufspielen neuer Firmware reicht das USB-C-Fenster im Gehäuse (oder das Update übers Handy).
+
+## Flache Variante (6.12.2026, Standard in `halter.py`)
+
+Nur Display + USB-C (Betrieb über den MHD-Adapter). Gehäuse 19,8 mm tief, Clip direkt am Deckel, fester Winkel
+15° zum Fahrer (Display rechts vom Fahrer an der mittleren Düse; `YAW = -15`, bei falscher Richtung Vorzeichen
+umdrehen). Teile: `export/gehaeuse_flach.stl`, `export/deckel_flach.stl`. Vorschau: `../docs/halter_flach_*.svg`.
+Für die frühere Variante mit CAN-Modul, DC/DC und GoPro-Gelenk `VARIANTE = "gopro"` setzen.
