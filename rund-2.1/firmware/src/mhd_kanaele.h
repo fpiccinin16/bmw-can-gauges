@@ -59,6 +59,10 @@ static const MhdKanal MHD_KANAELE[] = {
     // 4600: Luftmasse, /10 kg/h. Leerlauf ~150 (15 kg/h), Vollgas 3640–3945 (365–395 kg/h) (Messfahrten 6.12.2026).
     // VORLÄUFIG: Grössenordnung passt zum N55, Faktor nicht mit einer Referenz bestätigt.
     {K_LUFTMASSE, SG_DME, 0x4600, 2, false, 0.1f, 0.0f, false, true, "LUFT"},
+    // 59F3: Lambda x0,001, angezeigt als AFR (Lambda * 14,7, Anzeige-Konvention für Benzin). Leerlauf pendelt
+    // 0,98–1,08 (Lambdaregelung), Vollgas 0,86–0,88 (Anfettung), Gasstoss kurz 0,65–0,85, Motor aus fest 1,200
+    // (Sonde nicht bereit). Messfahrt + Standtest 6.12.2026. 59F7 läuft praktisch gleich. VORLÄUFIG.
+    {K_LAMBDA, SG_DME, 0x59F3, 2, false, 0.0147f, 0.0f, false, true, "AFR"},
     // Getriebe 4004: Gang als Text "1.Gang" … "8.Gang", "R-Gang" (Messfahrt 6.12.2026, Gangfolge passt). bytes=0 = Text.
     {K_GANG, SG_EGS, 0x4004, 0, false, 1.0f, 0.0f, false, true, "GANG"},
     // Getriebe DA25: x-48 °C. Bei stehendem Motor am Morgen 72 -> 24 °C, Motoröl 19,5–23 °C, Kühlmittel 25 °C

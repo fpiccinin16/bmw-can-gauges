@@ -111,7 +111,7 @@ void werte_aktualisieren(uint32_t now) {
     w[K_AUSSEN] = 8.0f;
     w[K_GASPEDAL] = 100.0f * last;
     w[K_RAIL] = 50.0f + 150.0f * last;
-    w[K_LAMBDA] = 1.0f - 0.18f * last;
+    w[K_LAMBDA] = 14.7f * (1.0f - 0.18f * last);   // als AFR
     w[K_BATT] = 14.2f;
     w[K_TEMPO] = 60.0f + 80.0f * last;
     w[K_GETRIEBE] = 45.0f + fmodf(t * 1.0f, 60.0f);

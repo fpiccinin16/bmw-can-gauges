@@ -65,7 +65,7 @@ const KanalInfo INFO[N_KANAL] = {
     {"DREHZAHL", "DREHZAHL", "U/MIN", 0.0f, 7000.0f, 0.0f, NAN, 6500.0f, 0, 0, false},
     {"GASPEDAL", "GASPEDAL", "%", 0.0f, 100.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"RAILDRUCK", "RAILDRUCK", "BAR", 0.0f, 250.0f, 0.0f, NAN, NAN, 0, 0, false},
-    {"LAMBDA", "LAMBDA", "", 0.6f, 1.4f, 0.6f, NAN, NAN, 2, 2, false},
+    {"AFR", "AFR", "", 9.0f, 20.0f, 9.0f, NAN, NAN, 1, 1, false},   // Lambda * 14,7
     {"BORDSPANNUNG", "SPANNUNG", "V", 10.0f, 16.0f, 10.0f, NAN, 15.5f, 1, 1, false},
     {"TEMPO", "TEMPO", "KM/H", 0.0f, 260.0f, 0.0f, NAN, NAN, 0, 0, false},
     {"GETRIEBEÖL", "GETRIEBE", "°C", 20.0f, 140.0f, 20.0f, 50.0f, 120.0f, 0, 0, true},

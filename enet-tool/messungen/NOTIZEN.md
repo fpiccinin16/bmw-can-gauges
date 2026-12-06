@@ -66,3 +66,11 @@ Skalierungen erst mit Referenz (MHD-App / ISTA) festlegen.
 - 4436 x 0,000367 = vermutlich Ladedruck vor der Drosselklappe: Leerlauf 0,93, Vollgas 1,90-1,96 bar abs.
   Höchstwert passt zu 5813 (164 x 0,0116 = 1,90).
 - 5769 ist kein Druck (steigt im Schub mit der Drehzahl).
+
+## Weitere Kandidaten aus Fahrt + Standtest (6.12.2026)
+
+- **59F3 = Lambda x0,001** (vorläufig): Leerlauf pendelt 0,98-1,08, Vollgas 0,86-0,88, Motor aus 1,200. 59F7 gleich.
+  Anzeige als AFR (x14,7).
+- Raildruck-Kandidaten 58EF/58F0 (Leerlauf ~18100, Last bis ~39600, bleibt nach Motor aus bei ~20000). Skalierung offen.
+- Öldruck-Kandidat 5837 (Leerlauf 18092, steigt mit Drehzahl bis 39987, Motor aus 0) - evtl. Sollwert.
+- Gaspedal noch nicht eindeutig (Test: Motor aus, Zündung an, Pedal langsam durchdrücken).
